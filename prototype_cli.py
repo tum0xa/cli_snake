@@ -163,7 +163,21 @@ def run_demo(engine: GameEngine, ticks: int, fps: float, seed: int) -> None:
 
 
 def read_key_blocking() -> str:
-  """Чтение одной клавиши без зависимости keyboard (Unix)."""
+  """Чтение одной клавиши без зависимости keyboard."""
+  if os.name == "nt":
+    import msvcrt
+
+    while True:
+      if not msvcrt.kbhit():
+        time.sleep(0.01)
+        continue
+      ch = msvcrt.getwch()
+      if ch in ("\x00", "\xe0"):
+        ch = msvcrt.getwch()
+        arrows = {"H": "w", "P": "s", "M": "d", "K": "a"}
+        return arrows.get(ch, " ")
+      return ch
+
   if os.name != "posix":
     return sys.stdin.readline().strip()[:1] or " "
 
