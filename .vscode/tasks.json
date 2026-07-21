@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Snake: auto demo (terminal)",
+      "type": "shell",
+      "command": "python prototype_cli.py --demo --loop --ticks 200 --fps 8 --loop-delay 1 --random-seed",
+      "windows": {
+        "command": "python prototype_cli.py --demo --loop --ticks 200 --fps 8 --loop-delay 1 --random-seed"
+      },
+      "linux": {
+        "command": "python3 prototype_cli.py --demo --loop --ticks 200 --fps 8 --loop-delay 1 --random-seed"
+      },
+      "osx": {
+        "command": "python3 prototype_cli.py --demo --loop --ticks 200 --fps 8 --loop-delay 1 --random-seed"
+      },
+      "runOptions": {
+        "runOn": "folderOpen"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": false,
+        "clear": false
+      },
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}
