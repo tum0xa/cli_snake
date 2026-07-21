@@ -143,7 +143,14 @@ def simple_ai_direction(engine: GameEngine) -> Direction:
   return candidates[0]
 
 
-def run_demo(engine: GameEngine, ticks: int, fps: float, seed: int) -> None:
+def run_demo(
+  engine: GameEngine,
+  ticks: int,
+  fps: float,
+  seed: int,
+  *,
+  quiet_end: bool = False,
+) -> None:
   engine.new_game(seed=seed)
   delay = 1.0 / max(fps, 1.0)
 
@@ -153,13 +160,50 @@ def run_demo(engine: GameEngine, ticks: int, fps: float, seed: int) -> None:
     direction = simple_ai_direction(engine)
     engine.tick(direction)
     clear_screen()
-    print(render(engine))
+    print(render(engine), flush=True)
     time.sleep(delay)
+
+  if quiet_end:
+    return
 
   if engine.state.phase == GamePhase.PLAYING:
     print("\nДемо завершено (лимит тиков). Змейка жива.")
   else:
     print("\nДемо завершено. Игра окончена.")
+
+
+def run_demo_loop(
+  ticks: int,
+  fps: float,
+  seed: int,
+  loop_delay: float,
+  randomize_seed: bool,
+) -> None:
+  """Бесконечный auto-demo: экран обновляется сам, команды не нужны."""
+  round_num = 0
+  current_seed = seed
+
+  while True:
+    round_num += 1
+    if randomize_seed and round_num > 1:
+      current_seed = random.randint(1, 999999)
+
+    engine = GameEngine(seed=current_seed)
+    run_demo(
+      engine,
+      ticks=ticks,
+      fps=fps,
+      seed=current_seed,
+      quiet_end=True,
+    )
+
+    if loop_delay > 0:
+      clear_screen()
+      print(
+        f"Раунд {round_num} завершён. Следующий старт через {loop_delay:.0f} c…",
+        flush=True,
+      )
+      time.sleep(loop_delay)
 
 
 def read_key_blocking() -> str:
@@ -247,15 +291,41 @@ def run_interactive(engine: GameEngine, fps: float, seed: int) -> None:
 def main() -> None:
   parser = argparse.ArgumentParser(description="CLI-прототип змейки на игровом ядре")
   parser.add_argument("--demo", action="store_true", help="Авто-режим (AI + анимация)")
+  parser.add_argument(
+    "--loop",
+    action="store_true",
+    help="Бесконечно перезапускать demo (не нужно вводить команду снова)",
+  )
   parser.add_argument("--ticks", type=int, default=120, help="Число тиков в demo")
   parser.add_argument("--fps", type=float, default=8.0, help="Скорость кадров")
   parser.add_argument("--seed", type=int, default=None, help="Seed мира")
+  parser.add_argument(
+    "--loop-delay",
+    type=float,
+    default=1.5,
+    help="Пауза между раундами в --loop",
+  )
+  parser.add_argument(
+    "--random-seed",
+    action="store_true",
+    help="Новый seed на каждый раунд (--loop)",
+  )
   args = parser.parse_args()
 
   seed = args.seed if args.seed is not None else random.randint(1, 999999)
   engine = GameEngine(seed=seed)
 
-  if args.demo or not sys.stdin.isatty():
+  auto_mode = args.demo or args.loop or not sys.stdin.isatty()
+
+  if args.loop:
+    run_demo_loop(
+      ticks=args.ticks,
+      fps=args.fps,
+      seed=seed,
+      loop_delay=args.loop_delay,
+      randomize_seed=args.random_seed,
+    )
+  elif auto_mode:
     run_demo(engine, ticks=args.ticks, fps=args.fps, seed=seed)
   else:
     run_interactive(engine, fps=args.fps, seed=seed)
