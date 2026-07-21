@@ -35,10 +35,26 @@ game/
 | Вселенные | После внешних стен — параллельный мир с другими правилами |
 | Мир | Процедурная генерация по `seed` |
 
+## Запуск прототипа
+
+Авто-режим (удобно в CI и облаке):
+
+```bash
+python3 prototype_cli.py --demo --ticks 150 --fps 10 --seed 42
+```
+
+Интерактивно (локальный терминал):
+
+```bash
+python3 prototype_cli.py
+```
+
+Управление: `WASD` / стрелки, `p` — пауза, `q` — выход.
+
 ## Запуск тестов
 
 ```bash
-python -m unittest discover -s tests -v
+python3 -m unittest discover -s tests -v
 ```
 
 ## CLI-прототип
